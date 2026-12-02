@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.voiceguard.app.sms.LinkVerdict
 import com.voiceguard.app.sms.SmsLinkAnalysisResult
+import com.voiceguard.app.ui.components.pressBounce
 import com.voiceguard.app.ui.theme.RiskHighColor
 import com.voiceguard.app.ui.theme.RiskHighContainer
 import com.voiceguard.app.ui.theme.RiskLowColor
@@ -129,7 +130,9 @@ fun LinkCheckerScreen(
             onAnalyze(state.senderInput, clipText)
           }
         },
-        modifier = Modifier.weight(1f)
+        modifier = Modifier
+          .weight(1f)
+          .pressBounce()
       ) {
         Icon(Icons.Default.ContentPaste, contentDescription = null)
         Spacer(modifier = Modifier.size(6.dp))
@@ -139,7 +142,11 @@ fun LinkCheckerScreen(
       Button(
         onClick = { onAnalyze(state.senderInput, state.messageInput) },
         enabled = state.messageInput.isNotBlank() && !state.isInspectingRemote,
-        modifier = Modifier.weight(1f)
+        modifier = Modifier
+          .weight(1f)
+          .pressBounce(
+            enabled = state.messageInput.isNotBlank() && !state.isInspectingRemote
+          )
       ) {
         Icon(Icons.Default.Link, contentDescription = null)
         Spacer(modifier = Modifier.size(6.dp))
@@ -304,7 +311,9 @@ fun LinkCheckerScreen(
           if (res.verdict != LinkVerdict.SAFE) {
             Button(
               onClick = { onReportThis(res) },
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier
+                .fillMaxWidth()
+                .pressBounce(),
               colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
             ) {
               Icon(Icons.Default.Report, contentDescription = null)
@@ -318,7 +327,9 @@ fun LinkCheckerScreen(
 
     OutlinedButton(
       onClick = onOpenPermissionsData,
-      modifier = Modifier.fillMaxWidth()
+      modifier = Modifier
+        .fillMaxWidth()
+        .pressBounce()
     ) {
       Text(
         if (uploadToServerEnabled) {

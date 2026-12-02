@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.voiceguard.app.detection.DeepfakeResult
 import com.voiceguard.app.detection.RiskLevel
 import com.voiceguard.app.ui.components.RiskMeterCard
+import com.voiceguard.app.ui.components.pressBounce
 
 data class LiveResultUiState(
   val isListening: Boolean = false,
@@ -93,9 +94,9 @@ fun LiveResultScreen(
         )
       }
       Text(
-        text = "${state.durationSeconds}s • ${state.chunksProcessed} windows",
+        text = "${state.durationSeconds}s · ${state.chunksProcessed} windows",
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary
+        color = MaterialTheme.colorScheme.tertiary
       )
     }
 
@@ -173,7 +174,9 @@ fun LiveResultScreen(
       if (state.isListening) {
         Button(
           onClick = onStopListening,
-          modifier = Modifier.weight(1f),
+          modifier = Modifier
+            .weight(1f)
+            .pressBounce(),
           colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
         ) {
           Icon(Icons.Default.Stop, contentDescription = null)
@@ -184,7 +187,9 @@ fun LiveResultScreen(
         Button(
           onClick = onStartListening,
           enabled = !state.isAnalyzingFile,
-          modifier = Modifier.weight(1f)
+          modifier = Modifier
+            .weight(1f)
+            .pressBounce(enabled = !state.isAnalyzingFile)
         ) {
           Icon(Icons.Default.Mic, contentDescription = null)
           Spacer(modifier = Modifier.size(8.dp))
@@ -194,16 +199,24 @@ fun LiveResultScreen(
 
       OutlinedButton(
         onClick = onSimulateDummyChunk,
-        enabled = !state.isListening && !state.isAnalyzingFile
+        enabled = !state.isListening && !state.isAnalyzingFile,
+        modifier = Modifier.pressBounce(
+          enabled = !state.isListening && !state.isAnalyzingFile
+        ),
+        colors = ButtonDefaults.outlinedButtonColors(
+          contentColor = MaterialTheme.colorScheme.tertiary
+        )
       ) {
-        Text("Sample Check")
+        Text("Try a sample")
       }
     }
 
     if (state.riskLevel == RiskLevel.HIGH || state.overallPercent >= 65) {
       Button(
         onClick = onOpenReport,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+          .fillMaxWidth()
+          .pressBounce(),
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
       ) {
         Icon(Icons.Default.Report, contentDescription = null)

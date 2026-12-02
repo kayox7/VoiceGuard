@@ -47,6 +47,7 @@ import com.voiceguard.app.data.prefs.UserSettings
 import com.voiceguard.app.permissions.PermissionKind
 import com.voiceguard.app.permissions.PermissionRationaleSpec
 import com.voiceguard.app.permissions.PermissionSpecs
+import com.voiceguard.app.ui.components.pressBounce
 import com.voiceguard.app.ui.theme.RiskLowColor
 import com.voiceguard.app.ui.theme.RiskLowContainer
 import com.voiceguard.app.ui.theme.RiskMediumColor
@@ -241,7 +242,9 @@ fun PermissionsDataScreen(
             if (contactsGranted) openAppSystemSettings(context)
             else pendingRationale = PermissionSpecs.contacts
           },
-          modifier = Modifier.fillMaxWidth()
+          modifier = Modifier
+            .fillMaxWidth()
+            .pressBounce()
         ) {
           Text(if (contactsGranted) "Revoke in App Settings" else "Grant Contacts Access")
         }
@@ -303,7 +306,9 @@ fun PermissionsDataScreen(
               if (overlayGranted) context.startActivity(PermissionSpecs.overlaySettingsIntent(context))
               else pendingRationale = PermissionSpecs.overlay
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+              .fillMaxWidth()
+              .pressBounce()
           ) {
             Text(if (overlayGranted) "Revoke Overlay Permission" else "Grant Overlay Permission")
           }
@@ -382,7 +387,9 @@ fun PermissionsDataScreen(
         }
         OutlinedButton(
           onClick = { pendingRationale = PermissionSpecs.notificationListener },
-          modifier = Modifier.fillMaxWidth()
+          modifier = Modifier
+            .fillMaxWidth()
+            .pressBounce()
         ) {
           Text(if (notifListenerEnabled) "Revoke / Manage Special Access" else "Enable Special Access")
         }
@@ -537,7 +544,13 @@ private fun PermissionStatusCard(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
       )
-      Button(onClick = onAction, enabled = actionEnabled, modifier = Modifier.fillMaxWidth()) {
+      Button(
+        onClick = onAction,
+        enabled = actionEnabled,
+        modifier = Modifier
+          .fillMaxWidth()
+          .pressBounce(enabled = actionEnabled)
+      ) {
         Text(actionLabel)
       }
     }

@@ -53,16 +53,24 @@ class RecordingVerdictAggregatorTest {
   }
 
   @Test
-  fun silenceOrUnderThreeSecondsOfSpeechReturnsInconclusive() {
+  fun silenceReturnsInconclusive() {
     val emptyCh = RecordingVerdictAggregator.aggregateChannel(0, emptyList(), 0)
-    val shortCh = RecordingVerdictAggregator.aggregateChannel(0, listOf(0.90, 0.92), speechSeconds = 2)
 
     val vEmpty = RecordingVerdictAggregator.selectHigherRiskChannel(listOf(emptyCh))
-    val vShort = RecordingVerdictAggregator.selectHigherRiskChannel(listOf(shortCh))
 
     assertEquals(RecordingVerdict.INCONCLUSIVE, vEmpty.verdict)
-    assertEquals(RecordingVerdict.INCONCLUSIVE, vShort.verdict)
-    assertTrue(vShort.label.contains("Inconclusive"))
+    assertTrue(vEmpty.label.contains("Inconclusive"))
+  }
+
+  @Test
+  fun singleShortSpeechWindowStillProducesVerdict() {
+    val shortCh = RecordingVerdictAggregator.aggregateChannel(0, listOf(0.92), speechSeconds = 1)
+
+    val vShort = RecordingVerdictAggregator.selectHigherRiskChannel(listOf(shortCh))
+
+    assertEquals(RecordingVerdict.LIKELY_AI, vShort.verdict)
+    assertTrue(vShort.label.startsWith("Likely AI voice"))
+    assertTrue(vShort.scorePercent >= 65)
   }
 
   @Test

@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.voiceguard.app.data.local.AnalysisRecordEntity
+import com.voiceguard.app.ui.components.pressBounce
 import com.voiceguard.app.ui.theme.RiskHighColor
 import com.voiceguard.app.ui.theme.RiskHighContainer
 import com.voiceguard.app.ui.theme.RiskLowColor
@@ -153,7 +154,9 @@ fun RecordingDetailsScreen(
 
     Button(
       onClick = { onOpenReportHelper(record) },
-      modifier = Modifier.fillMaxWidth(),
+      modifier = Modifier
+        .fillMaxWidth()
+        .pressBounce(),
       colors = ButtonDefaults.buttonColors(
         containerColor = if (record.riskLevel == "HIGH") {
           MaterialTheme.colorScheme.error

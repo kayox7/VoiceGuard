@@ -706,8 +706,8 @@ class VoiceGuardSessionCoordinator(
           isListening = false,
           isAnalyzingFile = false,
           sourceLabel = "Audio File Analysis",
-          statusMessage = if (verdict.speechSeconds < 3) {
-            "Analysis complete — less than 3s of clear speech detected."
+          statusMessage = if (verdict.speechSeconds < 1) {
+            "Analysis complete — no clear speech detected."
           } else {
             "Analysis complete (${verdict.speechSeconds}s speech, channel ${verdict.selectedChannelIndex + 1}/${verdict.channelCount})."
           },

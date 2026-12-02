@@ -8,7 +8,20 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.History
@@ -16,16 +29,21 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Report
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -226,69 +244,117 @@ fun MainNavigation() {
     )
   }
 
+  val navItemColors = NavigationBarItemDefaults.colors(
+    selectedIconColor = MaterialTheme.colorScheme.primary,
+    selectedTextColor = MaterialTheme.colorScheme.primary,
+    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+    unselectedIconColor = MaterialTheme.colorScheme.secondary,
+    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+  )
+
   Scaffold(
     topBar = {
-      CenterAlignedTopAppBar(
-        title = {
-          val title = when (currentRoute) {
-            HomeRoute -> "VoiceGuard"
-            LiveResultRoute -> "Live Analysis"
-            LinkCheckRoute -> "SMS & Link Check"
-            ReportRoute -> "Report Helper"
-            HistoryRoute -> "History"
-            SettingsRoute -> "Privacy & Settings"
-            PermissionsDataRoute -> "Permissions & Data"
-            RecordingDetailsRoute -> "Recording Verdict"
-            else -> "VoiceGuard"
-          }
-          Text(title)
-        },
-        actions = {
-          IconButton(onClick = { navigateTab(SettingsRoute) }) {
-            Icon(Icons.Default.Settings, contentDescription = "Settings")
-          }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-          containerColor = MaterialTheme.colorScheme.surface,
-          titleContentColor = MaterialTheme.colorScheme.onSurface
+      Column {
+        TopAppBar(
+          title = {
+            val title = when (currentRoute) {
+              HomeRoute -> "VoiceGuard"
+              LiveResultRoute -> "Live Analysis"
+              LinkCheckRoute -> "SMS & Link Check"
+              ReportRoute -> "Report Helper"
+              HistoryRoute -> "History"
+              SettingsRoute -> "Privacy & Settings"
+              PermissionsDataRoute -> "Permissions & Data"
+              RecordingDetailsRoute -> "Recording Verdict"
+              else -> "VoiceGuard"
+            }
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+              Box(
+                modifier = Modifier
+                  .size(8.dp)
+                  .clip(CircleShape)
+                  .background(MaterialTheme.colorScheme.primary)
+              )
+              Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground
+              )
+            }
+          },
+          actions = {
+            IconButton(onClick = { navigateTab(SettingsRoute) }) {
+              Icon(
+                imageVector = Icons.Default.Settings,
+                contentDescription = "Settings",
+                tint = MaterialTheme.colorScheme.secondary
+              )
+            }
+          },
+          colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+            scrolledContainerColor = MaterialTheme.colorScheme.background,
+            titleContentColor = MaterialTheme.colorScheme.onBackground
+          )
         )
-      )
+        HorizontalDivider(
+          thickness = 1.dp,
+          color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+        )
+      }
     },
     bottomBar = {
-      NavigationBar {
-        NavigationBarItem(
-          selected = currentRoute == HomeRoute,
-          onClick = { navigateTab(HomeRoute) },
-          icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-          label = { Text("Home") }
+      Column {
+        HorizontalDivider(
+          thickness = 1.dp,
+          color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
         )
-        NavigationBarItem(
-          selected = currentRoute == LiveResultRoute,
-          onClick = { navigateTab(LiveResultRoute) },
-          icon = { Icon(Icons.Default.GraphicEq, contentDescription = "Live") },
-          label = { Text("Live") }
-        )
-        NavigationBarItem(
-          selected = currentRoute == LinkCheckRoute,
-          onClick = { navigateTab(LinkCheckRoute) },
-          icon = { Icon(Icons.Default.Link, contentDescription = "Links") },
-          label = { Text("Links") }
-        )
-        NavigationBarItem(
-          selected = currentRoute == ReportRoute,
-          onClick = {
-            coordinator.prepareReportFromCurrentSession()
-            navigateTab(ReportRoute)
-          },
-          icon = { Icon(Icons.Default.Report, contentDescription = "Report") },
-          label = { Text("Report") }
-        )
-        NavigationBarItem(
-          selected = currentRoute == HistoryRoute,
-          onClick = { navigateTab(HistoryRoute) },
-          icon = { Icon(Icons.Default.History, contentDescription = "History") },
-          label = { Text("History") }
-        )
+        NavigationBar(
+          containerColor = MaterialTheme.colorScheme.surface,
+          tonalElevation = 0.dp
+        ) {
+          NavigationBarItem(
+            selected = currentRoute == HomeRoute,
+            onClick = { navigateTab(HomeRoute) },
+            icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
+            label = { Text("Home") },
+            colors = navItemColors
+          )
+          NavigationBarItem(
+            selected = currentRoute == LiveResultRoute,
+            onClick = { navigateTab(LiveResultRoute) },
+            icon = { Icon(Icons.Default.GraphicEq, contentDescription = "Live") },
+            label = { Text("Live") },
+            colors = navItemColors
+          )
+          NavigationBarItem(
+            selected = currentRoute == LinkCheckRoute,
+            onClick = { navigateTab(LinkCheckRoute) },
+            icon = { Icon(Icons.Default.Link, contentDescription = "Links") },
+            label = { Text("Links") },
+            colors = navItemColors
+          )
+          NavigationBarItem(
+            selected = currentRoute == ReportRoute,
+            onClick = {
+              coordinator.prepareReportFromCurrentSession()
+              navigateTab(ReportRoute)
+            },
+            icon = { Icon(Icons.Default.Report, contentDescription = "Report") },
+            label = { Text("Report") },
+            colors = navItemColors
+          )
+          NavigationBarItem(
+            selected = currentRoute == HistoryRoute,
+            onClick = { navigateTab(HistoryRoute) },
+            icon = { Icon(Icons.Default.History, contentDescription = "History") },
+            label = { Text("History") },
+            colors = navItemColors
+          )
+        }
       }
     }
   ) { innerPadding ->
@@ -296,6 +362,20 @@ fun MainNavigation() {
       modifier = Modifier.padding(innerPadding),
       backStack = backStack,
       onBack = { backStack.removeLastOrNull() },
+      transitionSpec = {
+        (
+          fadeIn(animationSpec = tween(240, delayMillis = 30)) +
+            slideInVertically(animationSpec = tween(280)) { it / 14 } +
+            scaleIn(animationSpec = tween(280), initialScale = 0.985f)
+          ).togetherWith(fadeOut(animationSpec = tween(140)))
+      },
+      popTransitionSpec = {
+        (
+          fadeIn(animationSpec = tween(240, delayMillis = 30)) +
+            slideInVertically(animationSpec = tween(280)) { it / 14 } +
+            scaleIn(animationSpec = tween(280), initialScale = 0.985f)
+          ).togetherWith(fadeOut(animationSpec = tween(140)))
+      },
       entryProvider = entryProvider {
         entry<HomeRoute> {
           HomeScreen(

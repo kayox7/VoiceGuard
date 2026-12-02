@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from collections import defaultdict, deque
 
@@ -9,7 +10,8 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile, WebSocket
 from pydantic import BaseModel, Field
 
 from app.audio import decode_wav_bytes
-from app.model import DeepfakeDetector, Wav2Vec2AasistDetector
+from app.detector_factory import build_default_detector
+from app.model import DeepfakeDetector
 from app.reputation import CallerReputationStore
 from app.url_analyzer import UnsafeUrlError, inspect_url_safely
 
@@ -76,9 +78,9 @@ def create_app(
     app = FastAPI(
         title="VoiceGuard Inference API",
         description="Deepfake voice (HTTP + WebSocket), phishing URL, and hashed caller reputation backend.",
-        version="0.4.0",
+        version="0.5.0",
     )
-    active_detector = detector or Wav2Vec2AasistDetector()
+    active_detector = detector or build_default_detector()
     active_reputation = reputation_store or CallerReputationStore()
     rate_buckets: dict[str, deque[float]] = defaultdict(deque)
 
@@ -109,8 +111,18 @@ def create_app(
 
     @app.get("/health")
     def health() -> dict[str, str]:
-        model_name = getattr(active_detector, "model_id", "custom")
-        mode = "huggingface_wav2vec2" if getattr(active_detector, "_pipeline", None) else "acoustic_placeholder"
+        model_name = (
+            getattr(active_detector, "model_name", None)
+            or getattr(active_detector, "model_id", None)
+            or "custom"
+        )
+        mode = getattr(active_detector, "mode", None)
+        if not mode:
+            mode = (
+                "huggingface_wav2vec2"
+                if getattr(active_detector, "_pipeline", None)
+                else "acoustic_placeholder"
+            )
         return {"status": "ok", "model": model_name, "mode": mode}
 
     @app.post("/analyze", response_model=AnalyzeResponse)
@@ -119,7 +131,7 @@ def create_app(
         if len(raw_bytes) > MAX_AUDIO_UPLOAD_BYTES:
             raise HTTPException(status_code=413, detail="Audio upload exceeds 10 MB limit.")
         try:
-            return _run_audio_inference(raw_bytes)
+            return await asyncio.to_thread(_run_audio_inference, raw_bytes)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -130,7 +142,7 @@ def create_app(
             while True:
                 raw_bytes = await websocket.receive_bytes()
                 try:
-                    response = _run_audio_inference(raw_bytes)
+                    response = await asyncio.to_thread(_run_audio_inference, raw_bytes)
                     await websocket.send_json(response.model_dump())
                 except ValueError as exc:
                     await websocket.send_json({"error": str(exc)})

@@ -1,15 +1,20 @@
 package com.voiceguard.app.ui.history
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -34,10 +39,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.voiceguard.app.data.local.AnalysisRecordEntity
+import com.voiceguard.app.ui.components.pressBounce
 import com.voiceguard.app.ui.theme.RiskHighColor
 import com.voiceguard.app.ui.theme.RiskHighContainer
 import com.voiceguard.app.ui.theme.RiskLowColor
@@ -100,7 +107,10 @@ fun HistoryScreen(
         color = MaterialTheme.colorScheme.onSurfaceVariant
       )
       if (records.isNotEmpty()) {
-        OutlinedButton(onClick = { confirmDeleteAll = true }) {
+        OutlinedButton(
+          onClick = { confirmDeleteAll = true },
+          modifier = Modifier.pressBounce()
+        ) {
           Icon(Icons.Default.DeleteSweep, contentDescription = null)
           Spacer(modifier = Modifier.size(6.dp))
           Text("Delete All")
@@ -166,68 +176,98 @@ private fun HistoryRecordCard(
   Card(
     modifier = Modifier
       .fillMaxWidth()
+      .pressBounce(pressedScale = 0.98f)
       .clickable(onClick = onClick),
+    shape = MaterialTheme.shapes.medium,
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
   ) {
-    Column(
+    Row(
       modifier = Modifier.padding(14.dp),
-      verticalArrangement = Arrangement.spacedBy(6.dp)
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalAlignment = Alignment.Top
     ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+      Box(
+        modifier = Modifier
+          .width(4.dp)
+          .height(40.dp)
+          .clip(RoundedCornerShape(2.dp))
+          .background(fg)
+      )
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
       ) {
-        Surface(color = bg, shape = MaterialTheme.shapes.small) {
-          Text(
-            text = "${record.riskLevel} • $pct%",
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = fg
-          )
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-          Text(
-            text = dateStr,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-          )
-          IconButton(onClick = onDelete) {
-            Icon(Icons.Default.Delete, contentDescription = "Delete record")
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+          ) {
+            Surface(color = bg, shape = MaterialTheme.shapes.small) {
+              Text(
+                text = "${record.riskLevel} • $pct%",
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = fg
+              )
+            }
+            Text(
+              text = "$pct%",
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.Bold,
+              color = fg
+            )
+          }
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+              text = dateStr,
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            IconButton(onClick = onDelete) {
+              Icon(
+                Icons.Default.Delete,
+                contentDescription = "Delete record",
+                tint = MaterialTheme.colorScheme.secondary
+              )
+            }
           }
         }
-      }
 
-      if (record.callerNumber.isNotBlank()) {
+        if (record.callerNumber.isNotBlank()) {
+          Text(
+            text = "Caller: ${record.callerNumber}",
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold
+          )
+        }
+
         Text(
-          text = "Caller: ${record.callerNumber}",
+          text = "${record.sourceType.replace('_', ' ')} • ${record.durationSeconds}s • ${record.voiceConfidenceLabel}",
           style = MaterialTheme.typography.bodySmall,
-          fontWeight = FontWeight.SemiBold
+          color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-      }
 
-      Text(
-        text = "${record.sourceType.replace('_', ' ')} • ${record.durationSeconds}s • ${record.voiceConfidenceLabel}",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-      )
+        if (record.transcript.isNotBlank()) {
+          Text(
+            text = record.transcript,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodySmall
+          )
+        }
 
-      if (record.transcript.isNotBlank()) {
-        Text(
-          text = record.transcript,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
-          style = MaterialTheme.typography.bodySmall
-        )
-      }
-
-      if (record.matchedKeywordsList.isNotEmpty()) {
-        Text(
-          text = "Matched: ${record.matchedKeywordsList.joinToString(", ")}",
-          style = MaterialTheme.typography.labelSmall,
-          color = RiskHighColor
-        )
+        if (record.matchedKeywordsList.isNotEmpty()) {
+          Text(
+            text = "Matched: ${record.matchedKeywordsList.joinToString(", ")}",
+            style = MaterialTheme.typography.labelSmall,
+            color = RiskHighColor
+          )
+        }
       }
     }
   }

@@ -51,6 +51,7 @@ import com.voiceguard.app.data.local.AnalysisRecordEntity
 import com.voiceguard.app.report.ComplaintFormatter
 import com.voiceguard.app.report.ReportInput
 import com.voiceguard.app.report.ReportPdfExporter
+import com.voiceguard.app.ui.components.pressBounce
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -219,7 +220,9 @@ fun ReportScreen(
           clipboard.setPrimaryClip(ClipData.newPlainText("VoiceGuard Complaint", complaintText))
           Toast.makeText(context, "Complaint copied to clipboard", Toast.LENGTH_SHORT).show()
         },
-        modifier = Modifier.weight(1f)
+        modifier = Modifier
+          .weight(1f)
+          .pressBounce()
       ) {
         Icon(Icons.Default.ContentCopy, contentDescription = null)
         Spacer(modifier = Modifier.size(6.dp))
@@ -244,7 +247,9 @@ fun ReportScreen(
               }
           }
         },
-        modifier = Modifier.weight(1f)
+        modifier = Modifier
+          .weight(1f)
+          .pressBounce()
       ) {
         Icon(Icons.Default.PictureAsPdf, contentDescription = null)
         Spacer(modifier = Modifier.size(6.dp))
@@ -254,7 +259,9 @@ fun ReportScreen(
 
     Button(
       onClick = { pendingAction = PendingReportAction.CALL_1930 },
-      modifier = Modifier.fillMaxWidth(),
+      modifier = Modifier
+        .fillMaxWidth()
+        .pressBounce(),
       colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
     ) {
       Icon(Icons.Default.Call, contentDescription = null)
@@ -264,7 +271,9 @@ fun ReportScreen(
 
     Button(
       onClick = { pendingAction = PendingReportAction.OPEN_CYBERCRIME },
-      modifier = Modifier.fillMaxWidth()
+      modifier = Modifier
+        .fillMaxWidth()
+        .pressBounce()
     ) {
       Icon(Icons.Default.OpenInBrowser, contentDescription = null)
       Spacer(modifier = Modifier.size(8.dp))
@@ -273,7 +282,9 @@ fun ReportScreen(
 
     OutlinedButton(
       onClick = { pendingAction = PendingReportAction.OPEN_CHAKSHU },
-      modifier = Modifier.fillMaxWidth()
+      modifier = Modifier
+        .fillMaxWidth()
+        .pressBounce()
     ) {
       Icon(Icons.Default.OpenInBrowser, contentDescription = null)
       Spacer(modifier = Modifier.size(8.dp))

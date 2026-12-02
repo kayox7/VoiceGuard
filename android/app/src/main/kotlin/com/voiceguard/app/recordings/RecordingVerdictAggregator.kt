@@ -47,7 +47,7 @@ data class RecordingAnalysisVerdict(
 object RecordingVerdictAggregator {
 
   private const val HIGH_THRESHOLD = 0.65
-  private const val MIN_SPEECH_SECONDS = 3
+  private const val MIN_SPEECH_SECONDS = 1
 
   fun aggregateChannel(
     channelIndex: Int,
@@ -67,7 +67,7 @@ object RecordingVerdictAggregator {
         speechWindowCount = speechWindowProbabilities.size,
         highWindowFraction = 0.0,
         longestConsecutiveHighSeconds = 0,
-        reasons = listOf("Less than 3 seconds of clear speech detected; result is inconclusive.")
+        reasons = listOf("No clear speech detected; result is inconclusive.")
       )
     }
 
@@ -174,7 +174,7 @@ object RecordingVerdictAggregator {
     val label = when (finalVerdict) {
       RecordingVerdict.LIKELY_AI -> "Likely AI voice ($pct%)"
       RecordingVerdict.INCONCLUSIVE -> if (chosen.speechSeconds < MIN_SPEECH_SECONDS) {
-        "Inconclusive (<3s speech)"
+        "Inconclusive (no clear speech)"
       } else {
         "Inconclusive ($pct%)"
       }

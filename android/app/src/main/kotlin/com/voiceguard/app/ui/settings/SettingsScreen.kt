@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.voiceguard.app.data.prefs.UserSettings
 import com.voiceguard.app.security.SecurityUtils
+import com.voiceguard.app.ui.components.pressBounce
 import com.voiceguard.app.ui.recordings.RecordingAutoAnalyzeConsentDialog
 import kotlinx.coroutines.launch
 
@@ -177,7 +178,9 @@ fun SettingsScreen(
         ) {
           Button(
             onClick = onPickRecordingsFolder,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+              .weight(1f)
+              .pressBounce()
           ) {
             Icon(Icons.Default.FolderOpen, contentDescription = null)
             Spacer(modifier = Modifier.size(6.dp))
@@ -186,7 +189,9 @@ fun SettingsScreen(
           OutlinedButton(
             onClick = onScanRecordingsNow,
             enabled = hasFolderGrant,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+              .weight(1f)
+              .pressBounce(enabled = hasFolderGrant)
           ) {
             Text("Scan Now")
           }
@@ -266,7 +271,9 @@ fun SettingsScreen(
               onSaveServerUrl(urlInput)
               connectionStatus = "Saved URL: ${urlInput.trim()}"
             },
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+              .weight(1f)
+              .pressBounce()
           ) {
             Text("Save URL")
           }
@@ -280,7 +287,9 @@ fun SettingsScreen(
                   .onFailure { err -> connectionStatus = "Failed: ${err.message}" }
               }
             },
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+              .weight(1f)
+              .pressBounce()
           ) {
             Icon(Icons.Default.CheckCircle, contentDescription = null)
             Spacer(modifier = Modifier.size(6.dp))
@@ -421,7 +430,9 @@ fun SettingsScreen(
 
         OutlinedButton(
           onClick = onOpenPermissionsData,
-          modifier = Modifier.fillMaxWidth()
+          modifier = Modifier
+            .fillMaxWidth()
+            .pressBounce()
         ) {
           Icon(Icons.Default.Security, contentDescription = null)
           Spacer(modifier = Modifier.size(8.dp))
@@ -462,7 +473,9 @@ fun SettingsScreen(
 
     OutlinedButton(
       onClick = { confirmClear = true },
-      modifier = Modifier.fillMaxWidth(),
+      modifier = Modifier
+        .fillMaxWidth()
+        .pressBounce(),
       colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
     ) {
       Icon(Icons.Default.DeleteForever, contentDescription = null)
