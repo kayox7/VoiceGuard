@@ -6,6 +6,18 @@
 
 ---
 
+## Screenshots
+
+| Home (Fraud Shield) | Live Analysis | SMS & Link Check |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/01-home-fraud-shield.jpg" width="220" alt="Home - Fraud Shield" /> | <img src="docs/screenshots/02-live-analysis.jpg" width="220" alt="Live Analysis" /> | <img src="docs/screenshots/03-sms-link-check.jpg" width="220" alt="SMS and Link Check" /> |
+
+| Report Helper | History | Privacy & Settings |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/04-report-helper.jpg" width="220" alt="Report Helper" /> | <img src="docs/screenshots/05-history.jpg" width="220" alt="History" /> | <img src="docs/screenshots/06-privacy-settings.jpg" width="220" alt="Privacy and Settings" /> |
+
+---
+
 ## Project Structure
 
 ```text
@@ -26,6 +38,7 @@
 │   ├── tests/test_api.py     # FastAPI TestClient unit tests
 │   ├── requirements.txt
 │   └── Dockerfile
+├── docs/screenshots/         # Android app UI screenshots
 └── README.md
 ```
 
